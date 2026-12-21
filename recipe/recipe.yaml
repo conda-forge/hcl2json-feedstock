@@ -44,6 +44,10 @@ requirements:
     - go-licenses
 
 tests:
+  - package_contents:
+      strict: true
+      bin:
+        - hcl2json
   - script:
       content:
         - hcl2json --version
