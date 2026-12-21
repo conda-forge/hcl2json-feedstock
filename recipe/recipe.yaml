@@ -10,7 +10,7 @@ context:
   export: ${{ "set" if win else "export" }}
   cp: ${{ "copy" if win else "cp" }}
   rm: ${{ "del /s /q" if win else "rm -rf" }}
-  grep: ${{ "findstr /r /c:" if win else "grep -iE " }}
+  grep: '${{ "findstr /r /c:" if win else "grep -iE " }}'
   slash: ${{ "\\" if win else "/" }}
   # `go licenses` includes the entire `hcl` source with paths too long for windows
   hcl_mod: github.com${{ slash }}hashicorp${{ slash }}hcl${{ slash }}v2
