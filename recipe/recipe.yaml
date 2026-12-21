@@ -2,32 +2,33 @@
 schema_version: 1
 
 context:
-  version: "0.6.8"
+  version: "0.6.9"
   name: hcl2json
   go_mod: github.com/tmccombs/${{ name }}
   go_build: go build -v -buildmode=pie -trimpath -modcacherw -ldflags "-X main.version=${{ version }}"
-  go_bin: ${{ "%PREFIX%\\bin\\" ~ name ~ ".exe" if win else "$PREFIX/bin/" ~ name }}
-  # `go licenses` includes the entire `hcl` source with paths too long for windows
+  go_bin: '${{ "%PREFIX%\\bin\\" ~ name ~ ".exe" if win else "$PREFIX/bin/" ~ name }}'
+  export: ${{ "set" if win else "export" }}
   cp: ${{ "copy" if win else "cp" }}
   rm: ${{ "del /s /q" if win else "rm -rf" }}
+  grep: ${{ "findstr /r /c:" if win else "grep -iE " }}
   slash: ${{ "\\" if win else "/" }}
+  # `go licenses` includes the entire `hcl` source with paths too long for windows
   hcl_mod: github.com${{ slash }}hashicorp${{ slash }}hcl${{ slash }}v2
 
 package:
-  name: ${{ name }}
+  name: hcl2json
   version: ${{ version }}
 
 source:
   url: https://${{ go_mod }}/archive/v${{ version }}.tar.gz
-  sha256: 681ef77f32b86a065158575997c48420be148dd4308c4e0bea9c3e617b0f4047
+  sha256: df7361e4ea5f34de02a81afa06f515bc6379efeb5ab86c154c6a31def6bcb3dc
   target_directory: ${{ go_mod }}
 
 build:
-  number: 1
+  number: 0
   script:
-    env:
-      GOPATH: ${{ SRC_DIR }}
     content:
+      - ${{ export }} "GOPATH=${{ SRC_DIR }}"
       - cd ${{ go_mod }}
       - ${{ go_build }} -o "${{ go_bin }}"
       - go-licenses save . --save_path "${{ SRC_DIR }}${{ slash }}thirdparty" --ignore ${{ go_mod }}
@@ -43,14 +44,14 @@ requirements:
     - go-licenses
 
 tests:
-  - requirements:
-      run:
-        - ripgrep
-    script:
+  - package_contents:
+      strict: true
+      bin:
+        - hcl2json
+  - script:
       content:
         - hcl2json --version
-        - if: not win
-          then: hcl2json --version | rg '${{ version }}'
+        - hcl2json --version | ${{ grep }}"${{ version | replace('.', '\\.') }}"
 
 about:
   homepage: https://pkg.go.dev/${{ go_mod }}
